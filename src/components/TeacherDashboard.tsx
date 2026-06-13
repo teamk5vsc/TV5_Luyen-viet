@@ -213,75 +213,111 @@ export default function TeacherDashboard({ apiKey, selectedModel, onOpenSettings
     <div className="space-y-6 p-1 md:p-4">
       {/* ===== CLASS SETUP / EDIT ===== */}
       {isEditing ? (
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }} 
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white/90 backdrop-blur-sm rounded-2xl border border-amber-100/50 shadow-sm p-6 space-y-5 max-w-2xl mx-auto"
-        >
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 flex items-center justify-center text-2xl">🏫</div>
-            <div>
-              <h2 className="text-lg font-heading font-extrabold text-neutral-800">
-                {classInfo ? 'Chỉnh sửa lớp học' : 'Thiết lập lớp học'}
-              </h2>
-              <p className="text-xs text-neutral-500">Nhập thông tin lớp và danh sách học sinh để bắt đầu quản lý</p>
+        <div className="max-w-2xl mx-auto w-full space-y-6">
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }} 
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white/90 backdrop-blur-sm rounded-2xl border border-amber-100/50 shadow-sm p-6 space-y-5"
+          >
+            <div className="flex items-center space-x-3">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 flex items-center justify-center text-2xl">🏫</div>
+              <div>
+                <h2 className="text-lg font-heading font-extrabold text-neutral-800">
+                  {classInfo ? 'Chỉnh sửa lớp học' : 'Thiết lập lớp học'}
+                </h2>
+                <p className="text-xs text-neutral-500">Nhập thông tin lớp và danh sách học sinh để bắt đầu quản lý</p>
+              </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-neutral-700">📝 Tên lớp <span className="text-red-400">*</span></label>
+                <input
+                  value={className}
+                  onChange={(e) => setClassName(e.target.value)}
+                  placeholder="VD: 5A22"
+                  className="w-full py-2.5 px-4 text-sm rounded-xl border border-neutral-200 focus:border-amber-400 focus:outline-none bg-neutral-50 focus:bg-white transition"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-neutral-700">🏫 Trường</label>
+                <input
+                  value={schoolName}
+                  onChange={(e) => setSchoolName(e.target.value)}
+                  placeholder="VD: Vinschool Central Park"
+                  className="w-full py-2.5 px-4 text-sm rounded-xl border border-neutral-200 focus:border-amber-400 focus:outline-none bg-neutral-50 focus:bg-white transition"
+                />
+              </div>
+            </div>
+
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-neutral-700">📝 Tên lớp <span className="text-red-400">*</span></label>
-              <input
-                value={className}
-                onChange={(e) => setClassName(e.target.value)}
-                placeholder="VD: 5A22"
-                className="w-full py-2.5 px-4 text-sm rounded-xl border border-neutral-200 focus:border-amber-400 focus:outline-none bg-neutral-50 focus:bg-white transition"
+              <label className="text-xs font-bold text-neutral-700">👥 Danh sách học sinh <span className="text-neutral-400">(mỗi em 1 dòng)</span></label>
+              <textarea
+                value={studentNames}
+                onChange={(e) => setStudentNames(e.target.value)}
+                placeholder={"Nguyễn Văn A\nTrần Thị B\nLê Văn C\n..."}
+                rows={8}
+                className="w-full py-3 px-4 text-sm rounded-xl border border-neutral-200 focus:border-amber-400 focus:outline-none bg-neutral-50 focus:bg-white transition font-mono leading-relaxed resize-none"
               />
+              <p className="text-[10px] text-neutral-400">
+                {studentNames.split('\n').filter(n => n.trim()).length} học sinh đã nhập
+              </p>
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-neutral-700">🏫 Trường</label>
-              <input
-                value={schoolName}
-                onChange={(e) => setSchoolName(e.target.value)}
-                placeholder="VD: Vinschool Central Park"
-                className="w-full py-2.5 px-4 text-sm rounded-xl border border-neutral-200 focus:border-amber-400 focus:outline-none bg-neutral-50 focus:bg-white transition"
-              />
-            </div>
-          </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-neutral-700">👥 Danh sách học sinh <span className="text-neutral-400">(mỗi em 1 dòng)</span></label>
-            <textarea
-              value={studentNames}
-              onChange={(e) => setStudentNames(e.target.value)}
-              placeholder={"Nguyễn Văn A\nTrần Thị B\nLê Văn C\n..."}
-              rows={8}
-              className="w-full py-3 px-4 text-sm rounded-xl border border-neutral-200 focus:border-amber-400 focus:outline-none bg-neutral-50 focus:bg-white transition font-mono leading-relaxed resize-none"
-            />
-            <p className="text-[10px] text-neutral-400">
-              {studentNames.split('\n').filter(n => n.trim()).length} học sinh đã nhập
-            </p>
-          </div>
-
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={handleSaveClass}
-              disabled={!className.trim()}
-              className="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold rounded-xl text-sm transition shadow-md hover:shadow-lg cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2"
-            >
-              <Save className="w-4 h-4" />
-              <span>Lưu lớp học</span>
-            </button>
-            {classInfo && (
+            <div className="flex items-center space-x-3">
               <button
-                onClick={() => setIsEditing(false)}
-                className="py-3 px-6 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold rounded-xl text-sm transition cursor-pointer"
+                onClick={handleSaveClass}
+                disabled={!className.trim()}
+                className="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold rounded-xl text-sm transition shadow-md hover:shadow-lg cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2"
               >
-                Hủy
+                <Save className="w-4 h-4" />
+                <span>Lưu lớp học</span>
               </button>
-            )}
+              {classInfo && (
+                <button
+                  onClick={() => setIsEditing(false)}
+                  className="py-3 px-6 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold rounded-xl text-sm transition cursor-pointer"
+                >
+                  Hủy
+                </button>
+              )}
+            </div>
+          </motion.div>
+
+          {/* ===== SYSTEM SETTINGS (Also visible in Class Setup/Edit) ===== */}
+          <div className="bg-white/90 backdrop-blur-sm rounded-2xl border border-blue-100/30 shadow-sm p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 flex items-center justify-center">
+                  <Settings className="w-5 h-5 text-amber-600" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-neutral-800">⚙️ Cài đặt hệ thống AI</h3>
+                  <p className="text-[11px] text-neutral-500">Quản lý API Key và Model AI cho ứng dụng</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold rounded-xl text-xs transition shadow-md hover:shadow-lg cursor-pointer flex items-center space-x-2"
+              >
+                <Key className="w-4 h-4" />
+                <span>Cấu hình API Key & Model</span>
+              </button>
+            </div>
+            {/* Current status */}
+            <div className="flex items-center space-x-4 pt-2 border-t border-neutral-100">
+              <div className="flex items-center space-x-2">
+                <span className={`w-2 h-2 rounded-full ${apiKey ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                <span className="text-xs text-neutral-600">
+                  {apiKey ? 'API Key đã cấu hình ✓' : '⚠️ Chưa có API Key — đang chạy chế độ mô phỏng'}
+                </span>
+              </div>
+              <span className="text-xs text-neutral-400">|</span>
+              <span className="text-xs text-neutral-500">Model: <span className="font-semibold text-neutral-700">{selectedModel}</span></span>
+            </div>
           </div>
-        </motion.div>
+        </div>
       ) : classInfo ? (
         /* ===== CLASS DASHBOARD ===== */
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
