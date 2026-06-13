@@ -74,6 +74,7 @@ export interface SampleEssayResult {
   content: string;
   highlights: SampleHighlight[];
   analysis: string[];
+  isSimulated?: boolean; // Indicates if this is a static mock/simulated fallback
 }
 
 export interface OutlineSubmission {

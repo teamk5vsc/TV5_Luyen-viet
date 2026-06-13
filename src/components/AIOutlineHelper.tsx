@@ -170,7 +170,8 @@ function getClientMockEssay(topic: string, type: string, format: 'essay' | 'para
   };
 
   const genreEntry = mockDatabase[type] || mockDatabase['ta-canh'];
-  return genreEntry[format] || genreEntry['essay'];
+  const essayResult = genreEntry[format] || genreEntry['essay'];
+  return { ...essayResult, isSimulated: true };
 }
 
 function getClientMockOutline(topic: string, type: string) {
@@ -1569,6 +1570,21 @@ Kết bài: Em yêu thích giờ ra chơi ở khu sân trường.`);
                 <div className="lg:col-span-2 bg-amber-50/10 backdrop-blur-xs rounded-2xl border border-amber-200/40 p-6 md:p-8 shadow-sm space-y-6 relative overflow-hidden">
                   {/* Decorative lined paper style background */}
                   <div className="absolute inset-0 bg-linear bg-[size:100%_2rem] opacity-5 pointer-events-none" style={{ backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px)' }} />
+
+                  {generatedEssay.isSimulated && (
+                    <div className="bg-amber-50/70 border border-amber-200/50 rounded-xl p-3.5 text-xs text-amber-800 flex items-start space-x-2.5 relative z-10">
+                      <span className="text-base leading-none">💡</span>
+                      <div className="space-y-1">
+                        <p className="font-bold">Lưu ý: Chế độ luyện tập Offline</p>
+                        <p className="text-neutral-600 leading-relaxed font-medium">
+                          Để Cú Văn có thể viết bài mẫu mới hoàn toàn theo bất cứ đề tài tự chọn nào của em, cô giáo hoặc phụ huynh cần nhập <strong>API Key Gemini</strong> ở phần <strong>Cài đặt hệ thống AI</strong> trong <strong>Chế độ Giáo viên</strong>.
+                        </p>
+                        <p className="text-neutral-500 leading-relaxed font-medium">
+                          Hiện tại, ứng dụng đang hiển thị một bài viết mẫu xuất sắc nhất trong thư viện sẵn có của dạng bài này để em tham khảo cách hành văn và các phép tu từ nhé!
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-200/40 pb-4 relative z-10">
                     <div>

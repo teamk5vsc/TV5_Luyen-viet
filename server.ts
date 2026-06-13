@@ -385,7 +385,8 @@ function getMockEssay(topic: string, type: string, format: 'essay' | 'paragraph'
   };
 
   const genreEntry = mockDatabase[type] || mockDatabase['ta-canh'];
-  return genreEntry[format] || genreEntry['essay'];
+  const essayResult = genreEntry[format] || genreEntry['essay'];
+  return { ...essayResult, isSimulated: true };
 }
 
 // 1. AI Outline Generation Endpoint

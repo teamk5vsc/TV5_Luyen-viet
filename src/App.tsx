@@ -108,6 +108,14 @@ export default function App() {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
 
+  // Teacher authentication and locking
+  const [teacherPassword, setTeacherPassword] = useState(() => localStorage.getItem('vm5_teacher_password') || '1234');
+  const [tempTeacherPassword, setTempTeacherPassword] = useState('');
+  const [isTeacherAuthenticated, setIsTeacherAuthenticated] = useState(false);
+  const [showTeacherUnlockModal, setShowTeacherUnlockModal] = useState(false);
+  const [teacherUnlockInput, setTeacherUnlockInput] = useState('');
+  const [teacherUnlockError, setTeacherUnlockError] = useState(false);
+
   // Show modal on first load if no API key
   useEffect(() => {
     if (!apiKey) {
@@ -120,12 +128,17 @@ export default function App() {
       setApiKey(tempApiKey.trim());
       localStorage.setItem('vm5_api_key', tempApiKey.trim());
     }
+    if (tempTeacherPassword.trim()) {
+      setTeacherPassword(tempTeacherPassword.trim());
+      localStorage.setItem('vm5_teacher_password', tempTeacherPassword.trim());
+    }
     localStorage.setItem('vm5_model', selectedModel);
     setShowSettingsModal(false);
   };
 
   const handleOpenSettings = () => {
     setTempApiKey(apiKey);
+    setTempTeacherPassword(teacherPassword);
     setShowSettingsModal(true);
   };
 
@@ -239,7 +252,10 @@ export default function App() {
                 return (
                   <motion.button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      setIsTeacherAuthenticated(false);
+                      setActiveTab(tab.id);
+                    }}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     className={`px-4 py-2.5 text-xs font-bold rounded-xl flex items-center space-x-2 transition-all cursor-pointer select-none whitespace-nowrap ${
@@ -266,7 +282,15 @@ export default function App() {
 
               {/* Teacher tab - separated */}
               <motion.button
-                onClick={() => setActiveTab('teacher')}
+                onClick={() => {
+                  if (isTeacherAuthenticated) {
+                    setActiveTab('teacher');
+                  } else {
+                    setTeacherUnlockInput('');
+                    setTeacherUnlockError(false);
+                    setShowTeacherUnlockModal(true);
+                  }
+                }}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 className={`px-4 py-2.5 text-xs font-bold rounded-xl flex items-center space-x-2 transition-all cursor-pointer select-none whitespace-nowrap ${
@@ -609,6 +633,27 @@ export default function App() {
                     </p>
                   )}
                 </div>
+
+                {/* Teacher Password Input */}
+                <div className="space-y-3 pt-4 border-t border-neutral-100">
+                  <label className="text-xs font-heading font-bold text-neutral-700 uppercase tracking-wider flex items-center space-x-1.5">
+                    <Lock className="w-4 h-4 text-indigo-500" />
+                    <span>Mật mã bảo vệ Chế độ Giáo viên</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Mật mã mặc định là 1234..."
+                      value={tempTeacherPassword}
+                      onChange={(e) => setTempTeacherPassword(e.target.value)}
+                      className="w-full py-3 px-4 pr-10 text-sm font-medium text-neutral-800 placeholder-neutral-400 bg-neutral-50 rounded-xl border-2 border-neutral-100 focus:border-amber-400 focus:bg-white focus:outline-none transition"
+                    />
+                    <Shield className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-300" />
+                  </div>
+                  <p className="text-[10px] text-neutral-400 font-medium">
+                    Học sinh sẽ cần nhập mật mã này để vào tab Chế độ Giáo viên. Mặc định ban đầu là 1234.
+                  </p>
+                </div>
               </div>
 
               {/* Modal Footer */}
@@ -761,11 +806,108 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* ===== TEACHER DASHBOARD PASSCODE UNLOCK MODAL ===== */}
+      <AnimatePresence>
+        {showTeacherUnlockModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 modal-overlay"
+            onClick={() => { setShowTeacherUnlockModal(false); }}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-3xl shadow-2xl p-6 w-full max-w-sm space-y-5"
+            >
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center">
+                  <Lock className="w-5 h-5 text-blue-600" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-heading font-extrabold text-neutral-800">👩‍🏫 Xác minh Giáo viên</h2>
+                  <p className="text-[11px] text-neutral-500">Vui lòng nhập mật mã giáo viên</p>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center space-y-4 py-2">
+                <div className="relative w-full">
+                  <input
+                    type="password"
+                    placeholder="Mật mã Giáo viên..."
+                    value={teacherUnlockInput}
+                    onChange={(e) => { setTeacherUnlockInput(e.target.value); setTeacherUnlockError(false); }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        if (teacherUnlockInput === teacherPassword) {
+                          setIsTeacherAuthenticated(true);
+                          setActiveTab('teacher');
+                          setShowTeacherUnlockModal(false);
+                        } else {
+                          setTeacherUnlockError(true);
+                        }
+                      }
+                    }}
+                    className={`w-full text-center text-lg font-bold py-2.5 rounded-xl border-2 focus:outline-none transition ${
+                      teacherUnlockError ? 'border-red-400 bg-red-50' : 'border-neutral-200 focus:border-blue-400 bg-neutral-50 focus:bg-white'
+                    }`}
+                    autoFocus
+                  />
+                  <Shield className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-300" />
+                </div>
+
+                {teacherUnlockError && (
+                  <p className="text-xs text-red-500 font-bold">❌ Mật mã chưa đúng! Hãy thử lại nhé.</p>
+                )}
+                <p className="text-[10px] text-neutral-400 text-center font-medium leading-relaxed">
+                  * Mật mã mặc định là <strong className="text-neutral-600">1234</strong>. Bạn có thể thay đổi mật mã này trong phần Cấu hình hệ thống.
+                </p>
+
+                <div className="flex space-x-2 w-full pt-2">
+                  <button
+                    onClick={() => setShowTeacherUnlockModal(false)}
+                    className="flex-1 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-bold rounded-xl text-xs transition cursor-pointer"
+                  >
+                    Hủy bỏ
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (teacherUnlockInput === teacherPassword) {
+                        setIsTeacherAuthenticated(true);
+                        setActiveTab('teacher');
+                        setShowTeacherUnlockModal(false);
+                      } else {
+                        setTeacherUnlockError(true);
+                      }
+                    }}
+                    className="flex-1 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white font-bold rounded-xl text-xs transition shadow-md cursor-pointer"
+                  >
+                    Xác nhận
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ===== NO CLASS SETUP PROMPT ===== */}
       {!classInfo && activeTab !== 'teacher' && (
         <div className="fixed bottom-6 right-6 z-50">
           <button
-            onClick={() => setActiveTab('teacher')}
+            onClick={() => {
+              if (isTeacherAuthenticated || !classInfo) {
+                setActiveTab('teacher');
+              } else {
+                setTeacherUnlockInput('');
+                setTeacherUnlockError(false);
+                setShowTeacherUnlockModal(true);
+              }
+            }}
             className="px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-2xl text-xs shadow-lg hover:shadow-xl transition cursor-pointer animate-pulse-soft flex items-center space-x-2"
           >
             <UserPlus className="w-4 h-4" />
